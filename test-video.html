@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频播放测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        
+        video {
+            width: 100%;
+            max-width: 600px;
+            height: auto;
+        }
+        
+        .error {
+            color: red;
+            background: #ffe6e6;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        
+        .success {
+            color: green;
+            background: #e6ffe6;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>视频播放测试页面</h1>
+
+    <div class="test-section">
+        <h2>测试1: 示例视频（网络URL）</h2>
+        <video controls>
+            <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+            您的浏览器不支持视频播放。
+        </video>
+        <div id="test1-status"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>测试2: 上传本地视频</h2>
+        <input type="file" id="fileInput" accept="video/*">
+        <video id="localVideo" controls style="display: none;">
+            您的浏览器不支持视频播放。
+        </video>
+        <div id="test2-status"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>测试3: Blob URL 测试</h2>
+        <button onclick="createBlobVideo()">创建测试Blob视频</button>
+        <video id="blobVideo" controls style="display: none;">
+            您的浏览器不支持视频播放。
+        </video>
+        <div id="test3-status"></div>
+    </div>
+
+    <script>
+        // 测试1: 网络视频
+        const test1Video = document.querySelector('video');
+        const test1Status = document.getElementById('test1-status');
+
+        test1Video.addEventListener('loadstart', () => {
+            test1Status.innerHTML = '<div class="success">开始加载网络视频...</div>';
+        });
+
+        test1Video.addEventListener('canplay', () => {
+            test1Status.innerHTML = '<div class="success">网络视频加载成功，可以播放</div>';
+        });
+
+        test1Video.addEventListener('error', (e) => {
+            test1Status.innerHTML = '<div class="error">网络视频加载失败: ' + e.message + '</div>';
+        });
+
+        // 测试2: 本地文件
+        const fileInput = document.getElementById('fileInput');
+        const localVideo = document.getElementById('localVideo');
+        const test2Status = document.getElementById('test2-status');
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                test2Status.innerHTML = '<div>正在处理文件: ' + file.name + ' (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)</div>';
+
+                const url = URL.createObjectURL(file);
+                localVideo.src = url;
+                localVideo.style.display = 'block';
+
+                localVideo.addEventListener('loadstart', () => {
+                    test2Status.innerHTML += '<div class="success">开始加载本地视频...</div>';
+                });
+
+                localVideo.addEventListener('canplay', () => {
+                    test2Status.innerHTML += '<div class="success">本地视频加载成功，可以播放</div>';
+                });
+
+                localVideo.addEventListener('error', (e) => {
+                    test2Status.innerHTML += '<div class="error">本地视频加载失败: ' + e.message + '</div>';
+                    console.error('视频错误详情:', e);
+                });
+            }
+        });
+
+        // 测试3: Blob URL
+        function createBlobVideo() {
+            const test3Status = document.getElementById('test3-status');
+            const blobVideo = document.getElementById('blobVideo');
+
+            // 创建一个简单的测试视频数据
+            const canvas = document.createElement('canvas');
+            canvas.width = 320;
+            canvas.height = 240;
+            const ctx = canvas.getContext('2d');
+
+            // 绘制一个简单的动画帧
+            let frame = 0;
+
+            function drawFrame() {
+                ctx.fillStyle = `hsl(${frame * 2}, 50%, 50%)`;
+                ctx.fillRect(0, 0, 320, 240);
+                ctx.fillStyle = 'white';
+                ctx.font = '20px Arial';
+                ctx.fillText(`Frame ${frame}`, 50, 120);
+                frame++;
+            }
+
+            // 创建视频流
+            const stream = canvas.captureStream(30);
+            const mediaRecorder = new MediaRecorder(stream);
+            const chunks = [];
+
+            mediaRecorder.ondataavailable = (e) => {
+                chunks.push(e.data);
+            };
+
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(chunks, {
+                    type: 'video/webm'
+                });
+                const url = URL.createObjectURL(blob);
+                blobVideo.src = url;
+                blobVideo.style.display = 'block';
+                test3Status.innerHTML = '<div class="success">Blob视频创建成功</div>';
+            };
+
+            mediaRecorder.start();
+
+            // 录制3秒
+            setTimeout(() => {
+                mediaRecorder.stop();
+            }, 3000);
+
+            // 绘制动画
+            const interval = setInterval(drawFrame, 33);
+            setTimeout(() => {
+                clearInterval(interval);
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>观看次数测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        
+        .counter {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3b82f6;
+        }
+        
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #2563eb;
+        }
+        
+        .log {
+            background: #f3f4f6;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>观看次数测试</h1>
+
+    <div class="test-section">
+        <h2>测试1: 基本观看次数</h2>
+        <div class="counter">观看次数: <span id="viewCount">0</span></div>
+        <button onclick="incrementViews()">增加观看次数</button>
+        <button onclick="resetViews()">重置观看次数</button>
+        <div class="log" id="log1"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>测试2: 防止重复计数</h2>
+        <div class="counter">观看次数: <span id="viewCount2">0</span></div>
+        <button onclick="safeIncrementViews()">安全增加观看次数</button>
+        <button onclick="resetViews2()">重置观看次数</button>
+        <div class="log" id="log2"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>测试3: 模拟页面刷新</h2>
+        <div class="counter">观看次数: <span id="viewCount3">0</span></div>
+        <button onclick="simulatePageLoad()">模拟页面加载</button>
+        <button onclick="resetViews3()">重置观看次数</button>
+        <div class="log" id="log3"></div>
+    </div>
+
+    <script>
+        let viewCount = 0;
+        let viewCount2 = 0;
+        let viewCount3 = 0;
+        let hasCounted2 = false;
+        let hasCounted3 = false;
+
+        function log(message, logId) {
+            const logElement = document.getElementById(logId);
+            const timestamp = new Date().toLocaleTimeString();
+            logElement.innerHTML += `[${timestamp}] ${message}<br>`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function incrementViews() {
+            viewCount++;
+            document.getElementById('viewCount').textContent = viewCount;
+            log(`观看次数增加到: ${viewCount}`, 'log1');
+        }
+
+        function resetViews() {
+            viewCount = 0;
+            document.getElementById('viewCount').textContent = viewCount;
+            log('观看次数已重置', 'log1');
+        }
+
+        function safeIncrementViews() {
+            if (!hasCounted2) {
+                viewCount2++;
+                document.getElementById('viewCount2').textContent = viewCount2;
+                hasCounted2 = true;
+                log(`安全增加观看次数到: ${viewCount2} (已标记为已计数)`, 'log2');
+            } else {
+                log('观看次数已计数，跳过增加', 'log2');
+            }
+        }
+
+        function resetViews2() {
+            viewCount2 = 0;
+            hasCounted2 = false;
+            document.getElementById('viewCount2').textContent = viewCount2;
+            log('观看次数已重置，可以重新计数', 'log2');
+        }
+
+        function simulatePageLoad() {
+            if (!hasCounted3) {
+                viewCount3++;
+                document.getElementById('viewCount3').textContent = viewCount3;
+                hasCounted3 = true;
+                log(`模拟页面加载，观看次数增加到: ${viewCount3}`, 'log3');
+            } else {
+                log('页面已加载过，观看次数不会重复增加', 'log3');
+            }
+        }
+
+        function resetViews3() {
+            viewCount3 = 0;
+            hasCounted3 = false;
+            document.getElementById('viewCount3').textContent = viewCount3;
+            log('观看次数已重置，可以重新模拟页面加载', 'log3');
+        }
+
+        // 页面加载时自动记录
+        window.addEventListener('load', () => {
+            log('页面加载完成', 'log1');
+            log('页面加载完成', 'log2');
+            log('页面加载完成', 'log3');
+        });
+    </script>
+</body>
+
+</html>
